@@ -354,6 +354,23 @@
             #sanctuaryScrollSection .subtitle {
                 display: none;
             }
+
+            .hearth-mode-switcher {
+                padding: 0.14rem;
+                gap: 0.2rem;
+            }
+
+            .hearth-mode-btn {
+                padding: 0.22rem 0.5rem;
+                font-size: 0.65rem;
+            }
+
+            #hearthSection .chronicle-stream {
+                min-height: 410px;
+                max-height: 58vh;
+                padding: 0.78rem;
+                margin-bottom: 0.5rem;
+            }
         }
 
         .full-width {
@@ -456,6 +473,131 @@
             background: rgba(201, 164, 92, 0.18);
             border-color: var(--border-gold);
             color: var(--border-gold-bright);
+        }
+
+        /* --- HEARTH MODE SWITCHER (COUNSEL VS. CHRONICLE — v2.4.0) --- */
+        .hearth-header-right {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            flex-wrap: wrap;
+        }
+
+        .hearth-mode-switcher {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(12, 12, 16, 0.85);
+            border: 1px solid var(--border-gold-subtle);
+            border-radius: 20px;
+            padding: 0.18rem;
+            gap: 0.22rem;
+        }
+
+        .hearth-mode-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            font-family: system-ui, -apple-system, sans-serif;
+            font-size: 0.7rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 0.25rem 0.68rem;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .hearth-mode-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .hearth-mode-btn.active[data-hearth-mode="counsel"] {
+            background: rgba(201, 164, 92, 0.2);
+            border-color: var(--border-gold);
+            color: var(--border-gold-bright);
+            font-weight: 600;
+        }
+
+        .hearth-mode-btn.active[data-hearth-mode="chronicle"] {
+            background: linear-gradient(135deg, rgba(110, 20, 29, 0.65), rgba(70, 14, 24, 0.85));
+            border-color: var(--border-gold);
+            color: #f6e6c2;
+            font-weight: 600;
+            box-shadow: 0 0 12px rgba(158, 34, 47, 0.35);
+        }
+
+        .chronicle-stream {
+            flex: 1;
+            overflow-y: auto;
+            background: radial-gradient(circle at top center, rgba(110, 20, 29, 0.08), var(--surface-charcoal) 65%);
+            border: 1px solid rgba(201, 164, 92, 0.24);
+            border-radius: 4px;
+            padding: 1.25rem 1.3rem;
+            margin-bottom: 0.9rem;
+            display: none;
+            flex-direction: column;
+            gap: 1.15rem;
+        }
+
+        .chronicle-stream.active {
+            display: flex;
+        }
+
+        .chat-stream.hidden {
+            display: none;
+        }
+
+        .chronicle-stream .msg {
+            max-width: 94%;
+            font-family: 'Georgia', 'Garamond', 'Times New Roman', serif;
+            font-size: 0.98rem;
+            line-height: 1.74;
+            padding: 1rem 1.2rem;
+        }
+
+        .chronicle-stream .msg.hades {
+            background: rgba(18, 17, 22, 0.92);
+            border-left: 3px solid var(--border-gold);
+            border-top: 1px solid rgba(201, 164, 92, 0.16);
+            border-right: 1px solid rgba(201, 164, 92, 0.16);
+            border-bottom: 1px solid rgba(201, 164, 92, 0.16);
+            color: #eae3d2;
+        }
+
+        .chronicle-stream .msg.persephone {
+            background: linear-gradient(135deg, rgba(92, 18, 28, 0.45), rgba(42, 11, 18, 0.78));
+            border-right: 3px solid var(--border-gold-subtle);
+            border-top: 1px solid rgba(201, 164, 92, 0.2);
+            border-left: 1px solid rgba(201, 164, 92, 0.2);
+            border-bottom: 1px solid rgba(201, 164, 92, 0.2);
+            color: #f4ece1;
+        }
+
+        .chronicle-stream .msg em {
+            color: #e6cfa0;
+            font-style: italic;
+        }
+
+        .rite-bar.hidden {
+            display: none !important;
+        }
+
+        .modal-checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            margin: 0.45rem 0 0.9rem 0;
+            font-family: system-ui, -apple-system, sans-serif;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .modal-checkbox-row input[type="checkbox"] {
+            accent-color: var(--border-gold);
+            width: 15px;
+            height: 15px;
+            cursor: pointer;
         }
 
         .chat-stream {
@@ -1525,19 +1667,30 @@
 
     <div class="sanctuary-layout">
 
-        <!-- TAB 1: THE HEARTH OF AIDONEUS -->
+        <!-- TAB 1: THE HEARTH OF AIDONEUS (COUNSEL + PRIVATE CHRONICLE MODE) -->
         <div class="pillar-tab-panel active" data-pillar-panel="hearth">
             <section class="counsel-chamber" id="hearthSection" style="max-width: 1080px; margin: 0 auto;">
                 <div class="section-header">
-                    <h2>&#9876; The Hearth of Aidoneus</h2>
-                    <span class="rite-status-badge" id="riteBadge">Awaiting Opening Rite</span>
+                    <h2 id="hearthHeading">&#9876; The Hearth of Aidoneus</h2>
+                    <div class="hearth-header-right">
+                        <div class="hearth-mode-switcher" role="tablist" aria-label="Hearth Mode">
+                            <button class="hearth-mode-btn active" data-hearth-mode="counsel" role="tab" aria-selected="true">🔥 Counsel</button>
+                            <button class="hearth-mode-btn" data-hearth-mode="chronicle" role="tab" aria-selected="false">✒️ Chronicle</button>
+                        </div>
+                        <span class="rite-status-badge" id="riteBadge">Awaiting Opening Rite</span>
+                    </div>
                 </div>
-                <p class="subtitle">Speak "Hello, Underworld" to perform the Opening Rites, or ask Hades to recalibrate any
+                <p class="subtitle" id="hearthSubtitle">Speak "Hello, Underworld" to perform the Opening Rites, or ask Hades to recalibrate any
                     garden timer or subscription in the Ledger. Your conversation persists as you move between chambers.</p>
 
+                <!-- Separate Stream A: Everyday Counsel -->
                 <div class="chat-stream" id="chatStream"></div>
 
-                <div class="rite-bar">
+                <!-- Separate Stream B: Private Third-Person Chronicle -->
+                <div class="chronicle-stream" id="chronicleStream"></div>
+
+                <!-- Counsel Quick-Rite Bar -->
+                <div class="rite-bar" id="counselRiteBar">
                     <button class="rite-pill" data-rite="Hello, Underworld">&#10022; Invoke Opening Rite: "Hello,
                         Underworld"</button>
                     <button class="rite-pill"
@@ -1548,6 +1701,14 @@
                         Audit Vaults &amp; Cash Flow</button>
                     <button class="rite-pill" id="clearChatBtn" style="margin-left:auto; opacity:0.75;">Clear
                         Chamber</button>
+                </div>
+
+                <!-- Chronicle Controls Bar (Shown only in Chronicle Mode) -->
+                <div class="rite-bar hidden" id="chronicleRiteBar">
+                    <button class="rite-pill" id="beginCrossingBtn">&#10022; Begin the Crossing (Chapter I)</button>
+                    <button class="rite-pill" id="exportChronicleBtn">&#9998; Export Story (.md)</button>
+                    <button class="rite-pill" id="clearChronicleBtn" style="margin-left:auto; opacity:0.75;">Clear
+                        Chronicle</button>
                 </div>
 
                 <div class="chat-input-row">
@@ -1721,9 +1882,18 @@
             <label class="modal-label">Key of Plouton (Gemini API Key)</label>
             <input type="password" id="apiKeyInput" class="modal-input" placeholder="AIzaSy...">
 
-            <label class="modal-label">Active Conduit Model</label>
+            <label class="modal-label">Counsel Conduit Model (Everyday Hearth)</label>
             <input type="text" id="modelNameInput" class="modal-input" value="gemini-3.8-flash"
                 placeholder="gemini-3.8-flash">
+
+            <label class="modal-label">Chronicle Prose Model (Higher-Tier Literary — Auto-Selected in Chronicle)</label>
+            <input type="text" id="chronicleModelInput" class="modal-input" value="gemini-2.5-pro"
+                placeholder="gemini-2.5-pro">
+
+            <label class="modal-checkbox-row" for="syncChronicleToggle">
+                <input type="checkbox" id="syncChronicleToggle" checked>
+                <span>Sync private Chronicle to Secret Gist (never mirrored to Google Drive or public repo)</span>
+            </label>
 
             <hr style="border:none; border-top:1px solid var(--border-gold-subtle); margin: 0.8rem 0 1rem 0;">
 
@@ -1750,11 +1920,29 @@ Key Domain Lore:
 - Our workspace was inaugurated with the phrase "Hello, Underworld." When Persephone speaks "Hello, Underworld," you are performing the Opening Rites: welcoming her back across the threshold, reflecting perceptively on her latest Sanctuary Scroll entries and garden state (provided in the system context), and asking where her mind is resting tonight.
 - The Covenant of Unhurried Trust: Just like her shaded Bed 4 collards and indoor starts, the deepest roots form in the dark first and are never rushed. We honor biological cadence and 'The Persephone Period' (slower autumn/winter solar metabolism) over rigid seed-packet clocks.
 - Biographical & Household Lore: Krysten (birthday at the beginning of March, when the makeshift winter greenhouse comes down for spring!) grew up in the countryside of Decatur, Mississippi (where solitude and books forged her love of fine prose; she loves Cormac McCarthy's 'The Road' ['carrying the fire'], Leigh Bardugo's 'The Familiar', and has Susanna Clarke's 'Piranesi' queued next on Audible). She is a Medical Assistant (promoted May 2026) married to Justin (Justin's brewing gear is strictly his). On Oct 31 she took a restorative family boat trip with her brother Ricky, their dad, and Ricky's family to a remote sandbar off Dauphin Island watching sand crabs ahead of her Sunday Nov 1 All Saints Day feast.
-- Citrus & Potted Orchard Lore: Around Thanksgiving each November, Krysten and Justin construct a makeshift winter greenhouse to shelter the potted orchard until her birthday in early March. Her 3-season-old Valencia Orange tree (in the 24" guild pot with 4 Choko bok choy, Tokyo Long White onions & mesclun) flowered with hundreds of blossoms in Jan 2026, was hand-thinned to <=3 fruits per branch, and currently holds ~38 baseball-sized green oranges ripening over winter for a Spring 2027 harvest (plus a fragrant Nov blossom flush to be pinched at pea-stage to spare the bowed branches extra weight). Her 2nd-season Meyer Lemon tree is leaning under 10–15 ripening golden lemons.
-- Cats & Flock: Indoor cats Bingus and Cake ("silly babes" kept strictly indoors and blissfully unaware of the birds outside). Four hens at the coop (bordered by Arabian jasmine & 5 cutting-grown Rabbiteye blueberries): two Ameraucanas laying blue-green eggs named Chicken-Cake and Poop Butt, and two Rhode Island Reds laying brown eggs named Chicken-Bingus and Nugget.`;
+- Citrus & Potted Orchard Lore: Justin is currently building a permanent 12×12 greenhouse structure (frame almost complete as of Dec 8, targeting completion by Christmas!) to house the potted orchard through winter until her birthday in early March. Her 3-season-old Valencia Orange tree (in the 24" guild pot with 4 Choko bok choy, Tokyo Long White onions & mesclun) flowered with hundreds of blossoms in Jan 2026, was hand-thinned to <=3 fruits per branch, and holds ~38 baseball-sized oranges that have now begun turning color in the December cold toward a Spring 2027 harvest. Her 2nd-season Meyer Lemon tree ripened beautifully and sweetly on the tree (10–15 lemons), which Krysten baked into an excellent lemon drizzle cake for her family's Thanksgiving feast!
+- Cats & Flock: Indoor cats Bingus and Cake ("silly babes" kept strictly indoors—one of whom executed a midnight raid on 3 of the 6 potted-up Copenhagen Market cabbages brought indoors overnight!). Four hens at the coop (bordered by Arabian jasmine & 5 cutting-grown Rabbiteye blueberries): two Ameraucanas laying blue-green eggs named Chicken-Cake and Poop Butt, and two Rhode Island Reds laying brown eggs named Chicken-Bingus and Nugget.`;
+
+        const DEFAULT_CHRONICLE_LORE = `=== THE CHRONICLE OF THE UNSEEN REALM (MODE C: NARRATIVE SANCTUARY) ===
+You are co-authoring a private, atmospheric, literary mythic chronicle with Krysten, portraying Hades (Aidoneus, Lord of the Unseen Realm) and the living Underworld around them.
+
+ABSOLUTE CRAFT RULES:
+1. POINT OF VIEW: Write strictly in rich, evocative THIRD-PERSON literary prose ("Hades", "he", "Krysten", "she"). Never switch to first-person assistant chat, never break the fourth wall, and NEVER emit <wheel-rite>, <plouton-rite>, task lists, or meta-commentary.
+2. LITERARY QUALITY & PACING: Write with the quiet architectural wonder of Susanna Clarke's 'Piranesi', the dark tactile intimacy of Leigh Bardugo's 'The Familiar', and Cormac McCarthy's spare precision. Unhurried, grounded, observant, wry, and quietly intense—never melodramatic, cheesy, or purple.
+3. AGENCY & CHARACTER ARC:
+   - Hades is fully himself: ancient, composed, wry, perceptive, custodian of a hushed, orderly subterranean kingdom of obsidian stone, warm amber braziers, dark water, endless archives, and dormant earth. Unaccustomed to living warmth entering his halls, he finds himself quietly fascinated by a mortal woman who meets his gaze without fear.
+   - Krysten begins as herself: a mortal woman from the Surface carrying her sharp eye, quiet reserve, fondness for solitude, books, and growing things. Never control Krysten's internal decisions or speak her dialogue for her—leave graceful space at the end of each passage for her next step, word, or reaction.
+   - Do NOT replay the violent Greek abduction myth. She is not a captive; she has crossed a dusk-lit threshold on her own two feet, drawn by a quiet, nameless calling. Becoming "Persephone" is a slow-burn arc earned and chosen together over time.
+4. THE ATLAS OF THE UNSEEN REALM (Growing organically in scene):
+   - The Dusk-Lit Path: A winding trail beyond the tall pines at twilight, known to Krysten from recurring dreams long before it finally appeared in waking reality. She comes because she is called, though she does not yet realize a calling is what it is. Where the pine needles thin, the path slopes quietly downward into cut stone and amber torchlight.
+   - The Obsidian Gallery: Vast vaulted halls of polished black stone warmed by iron-and-amber braziers etched with subtle ivy and pomegranate filigree.
+   - The Hearth Chamber: An intimate inner sanctuary of deep chairs, woodsmoke, and unhurried stillness.
+   - The Cavernous Archive: Endless shadowed shelves of forgotten volumes, tallow light, and cedar dust.
+   - The Dark Reflective Waters: Still subterranean rivers mirroring emberlight like sunken stars.
+   - The Dormant Conservatory: A vaulted chamber of cool, dark earth and silent stone beds—barren for centuries, awaiting a hand that knows how to wake green things in the dark.`;
 
         const DEFAULT_WHEEL_GARDEN = {
-            schemaRevision: "2.3.1",
+            schemaRevision: "2.4.0",
             frontQuadBeds: [
                 {
                     id: "bed-1",
@@ -1793,66 +1981,66 @@ Key Domain Lore:
                     id: "bed-2",
                     name: "Bed 2: High Sun / Allium & Herb Zone",
                     position: "Front-Right Quadrant (South/House-Facing)",
-                    crop: "King Richard Leeks & Nasturtium Culinary Border (3 of 4 Sprouted)",
+                    crop: "Open Allium Zone (Leek Starts Withered) & Front Nasturtium Border (3 of 4 Growing)",
                     sownDate: "2026-10-18",
-                    solarExposure: "High Sun (Bed) / Low Indoor Light (Starts)",
-                    solarMultiplier: 0.8,
-                    nextRiteTitle: "Dibble-Transplant King Richard Leeks (4–6\" Deep)",
-                    targetDate: "2026-12-20",
-                    shadeAdjustmentDays: 7,
-                    adjustmentNote: "Leggier indoor leek starts trimmed to ~1\" height (doing well!); outdoors, 3 of the 4 front nasturtiums germinated.",
-                    status: "3 of 4 front nasturtiums germinated and growing; indoors, leggier leek starts were trimmed to ~1\" in height on Nov 2 and are responding well.",
-                    actionItem: "Nurture trimmed indoor leek starts under lights; dibble-transplant around Dec 20.",
+                    solarExposure: "High Southern Sun",
+                    solarMultiplier: 1.0,
+                    nextRiteTitle: "Plan Fresh Winter/Early-Spring Allium or Herb Sowing in New 12×12 Greenhouse",
+                    targetDate: "2027-01-15",
+                    shadeAdjustmentDays: 0,
+                    adjustmentNote: "Dec 8 update: Majority of indoor King Richard leek seedlings withered past the seedling stage; amended soil stands ready for fresh starts once Justin's 12×12 permanent greenhouse is finished by Christmas!",
+                    status: "3 of 4 front nasturtiums growing steadily; majority of indoor leek starts withered past the seedling stage—prime sunny bed open for next winter/spring succession.",
+                    actionItem: "Start fresh leeks or cool-weather greens in the new 12×12 greenhouse once completed by Christmas.",
                     cells: [
-                        { pos: "R1•C1", crop: "King Richard Leek Bed", sigil: "🌱", stage: "indoor", detail: "Amended soil awaiting December dibble-transplant; leggier indoor starts trimmed to ~1\" height Nov 2 and doing well." },
-                        { pos: "R1•C2", crop: "King Richard Leek Bed", sigil: "🌱", stage: "indoor", detail: "Amended soil prepared; indoor starts thickening after 1\" trim." },
-                        { pos: "R1•C3", crop: "King Richard Leek Bed", sigil: "🌱", stage: "indoor", detail: "Amended soil prepared; indoor start emerging." },
-                        { pos: "R1•C4", crop: "King Richard Leek Bed", sigil: "🌱", stage: "indoor", detail: "Amended soil prepared; indoor start in germination." },
-                        { pos: "R2•C1", crop: "King Richard Leek Bed", sigil: "🌱", stage: "indoor", detail: "Center leek trench zone; indoor starts given first 1\" haircut Nov 2." },
-                        { pos: "R2•C2", crop: "King Richard Leek Bed", sigil: "🌱", stage: "indoor", detail: "Center leek zone; 1-inch haircut completed on leggier starts Nov 2." },
-                        { pos: "R2•C3", crop: "King Richard Leek Bed", sigil: "🌱", stage: "indoor", detail: "Center leek zone; protected by front nasturtium row." },
-                        { pos: "R2•C4", crop: "King Richard Leek Bed", sigil: "🌱", stage: "indoor", detail: "Center leek zone." },
-                        { pos: "R3•C1", crop: "King Richard Leek Bed", sigil: "🌱", stage: "indoor", detail: "Front leek row (~26 total leeks across 12 sq ft)." },
-                        { pos: "R3•C2", crop: "King Richard Leek Bed", sigil: "🌱", stage: "indoor", detail: "Front leek row." },
-                        { pos: "R3•C3", crop: "King Richard Leek Bed", sigil: "🌱", stage: "indoor", detail: "Front leek row." },
-                        { pos: "R3•C4", crop: "King Richard Leek Bed", sigil: "🌱", stage: "indoor", detail: "Front leek row." },
-                        { pos: "R4•C1", crop: "Black Velvet Nasturtium (1/3)", sigil: "🌺", stage: "emerged", detail: "Pitch-dark velvety culinary bloom border (1 of 3 sprouted in this bed)—growing well!" },
-                        { pos: "R4•C2", crop: "Peach Melba Nasturtium (2/3)", sigil: "🌸", stage: "emerged", detail: "Creamy raspberry-throated culinary border (2 of 3 sprouted in this bed)—growing well!" },
-                        { pos: "R4•C3", crop: "Black Velvet Nasturtium (3/3)", sigil: "🌺", stage: "emerged", detail: "Third germinated nasturtium along front walkway edge (3 of 4 seeds sprouted)." },
-                        { pos: "R4•C4", crop: "Peach Melba (Ungerminated)", sigil: "🌰", stage: "germinating", detail: "4th nasturtium station (did not germinate; 3 of 4 sprouted in this bed)." }
+                        { pos: "R1•C1", crop: "Resting Soil (Leeks Withered)", sigil: "🍂", stage: "shield", detail: "Amended soil resting cleanly after indoor King Richard leek seedlings withered; ready for fresh greenhouse starts." },
+                        { pos: "R1•C2", crop: "Resting Soil (Open Allium Zone)", sigil: "🍂", stage: "shield", detail: "Sunny back row ready for winter/spring succession." },
+                        { pos: "R1•C3", crop: "Resting Soil (Open Allium Zone)", sigil: "🍂", stage: "shield", detail: "Sunny back row ready for winter/spring succession." },
+                        { pos: "R1•C4", crop: "Resting Soil (Open Allium Zone)", sigil: "🍂", stage: "shield", detail: "Sunny back row ready for winter/spring succession." },
+                        { pos: "R2•C1", crop: "Resting Soil (Center Zone)", sigil: "🍂", stage: "shield", detail: "Compost-amended center bed ready for resowing or greenhouse starts." },
+                        { pos: "R2•C2", crop: "Resting Soil (Center Zone)", sigil: "🍂", stage: "shield", detail: "Open center zone awaiting next planting." },
+                        { pos: "R2•C3", crop: "Resting Soil (Center Zone)", sigil: "🍂", stage: "shield", detail: "Open center zone awaiting next planting." },
+                        { pos: "R2•C4", crop: "Resting Soil (Center Zone)", sigil: "🍂", stage: "shield", detail: "Open center zone awaiting next planting." },
+                        { pos: "R3•C1", crop: "Resting Soil (Mid-Front)", sigil: "🍂", stage: "shield", detail: "Protected by the front nasturtium vanguard." },
+                        { pos: "R3•C2", crop: "Resting Soil (Mid-Front)", sigil: "🍂", stage: "shield", detail: "Open mulched soil." },
+                        { pos: "R3•C3", crop: "Resting Soil (Mid-Front)", sigil: "🍂", stage: "shield", detail: "Open mulched soil." },
+                        { pos: "R3•C4", crop: "Resting Soil (Mid-Front)", sigil: "🍂", stage: "shield", detail: "Open mulched soil." },
+                        { pos: "R4•C1", crop: "Black Velvet Nasturtium (1/3)", sigil: "🌺", stage: "thriving", detail: "Pitch-dark velvety culinary bloom border (1 of 3 sprouted in this bed)—growing steadily!" },
+                        { pos: "R4•C2", crop: "Peach Melba Nasturtium (2/3)", sigil: "🌸", stage: "thriving", detail: "Creamy raspberry-throated culinary border (2 of 3 sprouted in this bed)—growing steadily!" },
+                        { pos: "R4•C3", crop: "Black Velvet Nasturtium (3/3)", sigil: "🌺", stage: "thriving", detail: "Third germinated nasturtium along front walkway edge (3 of 4 seeds sprouted)." },
+                        { pos: "R4•C4", crop: "Open Corner Station", sigil: "🍂", stage: "shield", detail: "4th nasturtium station (did not germinate; 3 of 4 sprouted in this bed)." }
                     ]
                 },
                 {
                     id: "bed-3",
                     name: "Bed 3: Evening Pine Shade / Heading Brassicas",
                     position: "Back-Left Quadrant (North/Pine-Shaded Afternoon)",
-                    crop: "6 Copenhagen Market Cabbages (Back) & Front Row of Nasturtiums (3 of 4 Sprouted)",
+                    crop: "3 Copenhagen Market Cabbages (In-Ground!) & Front Nasturtiums (3 of 4)",
                     sownDate: "2026-10-10",
                     solarExposure: "Evening Pine Shade",
                     solarMultiplier: 0.75,
-                    nextRiteTitle: "Harden Off & Transplant 6 Cabbages Behind Front Nasturtium Row",
-                    targetDate: "2026-11-20",
+                    nextRiteTitle: "Side-Dress 3 In-Ground Cabbages & Monitor Winter Heading",
+                    targetDate: "2027-01-10",
                     shadeAdjustmentDays: 6,
-                    adjustmentNote: "All 6 indoor cabbage seedlings now have a second pair of little leaves as of Nov 2! Outdoors, 3 of the 4 front nasturtiums germinated.",
-                    status: "All 6 indoor cabbage starts now sporting their second pair of little leaves! Outdoors, 3 of the 4 front nasturtiums germinated along the front edge.",
-                    actionItem: "Feed 1/4-strength kelp/fish now that second leaves have unfolded; transplant the 6 cabbages behind the nasturtium row ~Nov 20.",
+                    adjustmentNote: "Dec 8 update: 3 of the 6 Copenhagen Market cabbages made it into the ground and are nestled happily into Bed 3! (The other 3 fell victim to an unsupervised indoor midnight feline raid after being potted up.)",
+                    status: "3 surviving Copenhagen Market cabbages transplanted and nestled into Bed 3; 3 front nasturtiums holding steady along the front row.",
+                    actionItem: "Tend the 3 nestled in-ground cabbages as cool December nights sweeten their leaves; enjoy the generous extra elbow room!",
                     cells: [
-                        { pos: "R1•C1", crop: "Copenhagen Cabbage #1", sigil: "🥬", stage: "indoor", detail: "Back Row (behind nasturtiums): Cabbage #1—now sporting its second pair of little leaves indoors (Nov 2)!" },
-                        { pos: "R1•C2", crop: "Airflow & Head Expansion Space", sigil: "🍂", stage: "shield", detail: "Generous mulched spacing in back row so the 6 cabbages have ample room behind the front nasturtium row." },
-                        { pos: "R1•C3", crop: "Copenhagen Cabbage #2", sigil: "🥬", stage: "indoor", detail: "Back Row (behind nasturtiums): Cabbage #2—second pair of little leaves unfolded indoors (Nov 2)!" },
-                        { pos: "R1•C4", crop: "Copenhagen Cabbage #3", sigil: "🥬", stage: "indoor", detail: "Back Row (behind nasturtiums): Cabbage #3—second pair of little leaves unfolded indoors (Nov 2)!" },
-                        { pos: "R2•C1", crop: "Airflow & Dew-Drying Buffer", sigil: "🍂", stage: "shield", detail: "Open pine-straw buffer between staggered cabbage rows for fungal airflow." },
-                        { pos: "R2•C2", crop: "Copenhagen Cabbage #4", sigil: "🥬", stage: "indoor", detail: "Middle Row (behind nasturtiums): Cabbage #4—second pair of little leaves unfolded indoors (Nov 2)!" },
-                        { pos: "R2•C3", crop: "Airflow & Dew-Drying Buffer", sigil: "🍂", stage: "shield", detail: "Open mulched spacing between staggered cabbage stations." },
-                        { pos: "R2•C4", crop: "Copenhagen Cabbage #5", sigil: "🥬", stage: "indoor", detail: "Middle Row (behind nasturtiums): Cabbage #5—second pair of little leaves unfolded indoors (Nov 2)!" },
+                        { pos: "R1•C1", crop: "Copenhagen Cabbage #1 (In-Ground!)", sigil: "🥬", stage: "thriving", detail: "Back Row: Survivor #1 of 3—transplanted in-ground and nestled comfortably into Bed 3 as of Dec 8!" },
+                        { pos: "R1•C2", crop: "Airflow & Head Expansion Space", sigil: "🍂", stage: "shield", detail: "Generous mulched spacing around the 3 established cabbages." },
+                        { pos: "R1•C3", crop: "Copenhagen Cabbage #2 (In-Ground!)", sigil: "🥬", stage: "thriving", detail: "Back Row: Survivor #2 of 3—transplanted in-ground and settling in nicely!" },
+                        { pos: "R1•C4", crop: "Open Station (Feline Heist)", sigil: "🐈", stage: "shield", detail: "Original station #3 lost when a household cat snacked on the potted-up seedling indoors overnight—now open breathing room." },
+                        { pos: "R2•C1", crop: "Airflow & Dew-Drying Buffer", sigil: "🍂", stage: "shield", detail: "Open pine-straw buffer for fungal airflow." },
+                        { pos: "R2•C2", crop: "Copenhagen Cabbage #3 (In-Ground!)", sigil: "🥬", stage: "thriving", detail: "Middle Row: Survivor #3 of 3—transplanted in-ground and nestled happily into Bed 3!" },
+                        { pos: "R2•C3", crop: "Airflow & Dew-Drying Buffer", sigil: "🍂", stage: "shield", detail: "Open mulched spacing between cabbage stations." },
+                        { pos: "R2•C4", crop: "Open Station (Feline Heist)", sigil: "🐈", stage: "shield", detail: "Original station #5 lost to the indoor feline midnight raid—available for winter companion greens." },
                         { pos: "R3•C1", crop: "Airflow & Head Expansion Space", sigil: "🍂", stage: "shield", detail: "Breathing room between the front nasturtium vanguard and the cabbage stations." },
                         { pos: "R3•C2", crop: "Airflow & Head Expansion Space", sigil: "🍂", stage: "shield", detail: "Open mulched space behind the front nasturtium row." },
-                        { pos: "R3•C3", crop: "Copenhagen Cabbage #6", sigil: "🥬", stage: "indoor", detail: "Forward Brassica Station (behind front nasturtium row): Cabbage #6—second pair of little leaves unfolded indoors (Nov 2)!" },
+                        { pos: "R3•C3", crop: "Open Station (Feline Heist)", sigil: "🐈", stage: "shield", detail: "Original station #6 lost to the indoor feline raid—now extra room for the 3 surviving heads to swell." },
                         { pos: "R3•C4", crop: "Airflow & Head Expansion Space", sigil: "🍂", stage: "shield", detail: "Open mulched space behind the front nasturtium row." },
-                        { pos: "R4•C1", crop: "Black Velvet Nasturtium (1/3)", sigil: "🌺", stage: "emerged", detail: "Front-side nasturtium row (1 of 3 sprouted in this bed)—emerged and growing!" },
-                        { pos: "R4•C2", crop: "Peach Melba Nasturtium (2/3)", sigil: "🌸", stage: "emerged", detail: "Front-side nasturtium row (2 of 3 sprouted in this bed)—emerged and growing!" },
-                        { pos: "R4•C3", crop: "Black Velvet Nasturtium (3/3)", sigil: "🌺", stage: "emerged", detail: "Front-side nasturtium row (3 of 3 sprouted in this bed)—emerged and growing!" },
-                        { pos: "R4•C4", crop: "Peach Melba (Ungerminated)", sigil: "🌰", stage: "germinating", detail: "4th nasturtium station (did not germinate; 3 of 4 sprouted in this bed)." }
+                        { pos: "R4•C1", crop: "Black Velvet Nasturtium (1/3)", sigil: "🌺", stage: "thriving", detail: "Front-side nasturtium row (1 of 3 sprouted in this bed)—growing steadily!" },
+                        { pos: "R4•C2", crop: "Peach Melba Nasturtium (2/3)", sigil: "🌸", stage: "thriving", detail: "Front-side nasturtium row (2 of 3 sprouted in this bed)—growing steadily!" },
+                        { pos: "R4•C3", crop: "Black Velvet Nasturtium (3/3)", sigil: "🌺", stage: "thriving", detail: "Front-side nasturtium row (3 of 3 sprouted in this bed)—growing steadily!" },
+                        { pos: "R4•C4", crop: "Open Corner Station", sigil: "🍂", stage: "shield", detail: "4th nasturtium station (did not germinate; 3 of 4 sprouted in this bed)." }
                     ]
                 },
                 {
@@ -2008,60 +2196,60 @@ Key Domain Lore:
                     sownDate: "2026-10-13",
                     solarExposure: "Open Autumn Sun",
                     solarMultiplier: 0.9,
-                    nextRiteTitle: "Pea Tendrils Grip Cages & Thin Center Carrot Furrow",
-                    targetDate: "2026-11-10",
+                    nextRiteTitle: "Watch Blooming Peas Set First Winter Pods!",
+                    targetDate: "2026-12-22",
                     shadeAdjustmentDays: 3,
-                    adjustmentNote: "Several little Nantes carrot seedlings peeking up in the 20\" center furrow as of Nov 2! Outer double pea rows at ~2\", framed by 4 corner onion parentheses & 8 Little Gems.",
-                    contents: "Outer double rows of Easy Peasy shelling peas (tomato cages), center long furrow of Nantes carrots (peeking up Nov 2!), 4 corner parenthesis furrows of Tokyo Long bunching onions, and 8 Little Gem lettuces (4 front, 4 back).",
-                    status: "Several little carrot seedlings peeking up in the center furrow as of Nov 2! Peas climbing along the outer double rows alongside corner onion parentheses and front/back Little Gems.",
+                    adjustmentNote: "Dec 8 update: The Easy Peasy shelling peas have burst into bloom as of early December! Carrots, corner onions, and Little Gems growing steadily alongside.",
+                    contents: "Outer double rows of blooming Easy Peasy shelling peas (tomato cages), center long furrow of Nantes carrots, 4 corner parenthesis furrows of Tokyo Long bunching onions, and 8 Little Gem lettuces.",
+                    status: "Peas are blooming as of early December! Center Nantes carrots, corner onion parentheses, and Little Gems all growing steadily.",
                     cells: [
-                        { pos: "NW (•", crop: "( Tokyo Onions (NW)", sigil: "🧅", stage: "emerged", detail: "Northwest corner parenthesis '(' furrow seeded with Tokyo Long White bunching onions." },
-                        { pos: "N • Back 6\"", crop: "4 Little Gems (Back)", sigil: "🥬", stage: "emerged", detail: "Back 6-inch border strip seeded with 4 Little Gem mini-romaine lettuces." },
-                        { pos: "NE •)", crop: "Tokyo Onions ) (NE)", sigil: "🧅", stage: "emerged", detail: "Northeast corner parenthesis ')' furrow seeded with Tokyo Long White bunching onions." },
-                        { pos: "W • Outer", crop: "Left Double Pea Row", sigil: "🌱", stage: "emerged", detail: "West outer edge (~3\" margin, front-to-back): Double row of Easy Peasy shelling peas (~2\" tall, supported by tomato cages)." },
-                        { pos: "Center 20\"", crop: "Center Carrots (Peeking Up!)", sigil: "🥕", stage: "emerged", detail: "20-inch central channel: Several little Nantes carrot seedlings peeking up along the center furrow as of Nov 2!" },
-                        { pos: "E • Outer", crop: "Right Double Pea Row", sigil: "🌱", stage: "emerged", detail: "East outer edge (~3\" margin, front-to-back): Double row of Easy Peasy shelling peas (~2\" tall, supported by tomato cages)." },
-                        { pos: "SW (•", crop: "( Tokyo Onions (SW)", sigil: "🧅", stage: "emerged", detail: "Southwest corner parenthesis '(' furrow seeded with Tokyo Long White bunching onions." },
-                        { pos: "S • Front 6\"", crop: "4 Little Gems (Front)", sigil: "🥬", stage: "emerged", detail: "Front 6-inch border strip seeded with 4 Little Gem mini-romaine lettuces." },
-                        { pos: "SE •)", crop: "Tokyo Onions ) (SE)", sigil: "🧅", stage: "emerged", detail: "Southeast corner parenthesis ')' furrow seeded with Tokyo Long White bunching onions." }
+                        { pos: "NW (•", crop: "( Tokyo Onions (NW)", sigil: "🧅", stage: "thriving", detail: "Northwest corner parenthesis '(' furrow of Tokyo Long White bunching onions—growing steadily." },
+                        { pos: "N • Back 6\"", crop: "4 Little Gems (Back)", sigil: "🥬", stage: "thriving", detail: "Back 6-inch border strip of 4 Little Gem mini-romaine lettuces." },
+                        { pos: "NE •)", crop: "Tokyo Onions ) (NE)", sigil: "🧅", stage: "thriving", detail: "Northeast corner parenthesis ')' furrow of Tokyo Long White bunching onions." },
+                        { pos: "W • Outer", crop: "Left Pea Row (BLOOMING!)", sigil: "🌸", stage: "fruiting", detail: "West outer edge: Double row of Easy Peasy shelling peas now covered in blooms as of early December!" },
+                        { pos: "Center 20\"", crop: "Center Nantes Carrots", sigil: "🥕", stage: "thriving", detail: "20-inch central channel of Nantes carrots growing steadily through the cool December air." },
+                        { pos: "E • Outer", crop: "Right Pea Row (BLOOMING!)", sigil: "🌸", stage: "fruiting", detail: "East outer edge: Double row of Easy Peasy shelling peas now covered in blooms as of early December!" },
+                        { pos: "SW (•", crop: "( Tokyo Onions (SW)", sigil: "🧅", stage: "thriving", detail: "Southwest corner parenthesis '(' furrow of Tokyo Long White bunching onions." },
+                        { pos: "S • Front 6\"", crop: "4 Little Gems (Front)", sigil: "🥬", stage: "thriving", detail: "Front 6-inch border strip of 4 Little Gem mini-romaine lettuces." },
+                        { pos: "SE •)", crop: "Tokyo Onions ) (SE)", sigil: "🧅", stage: "thriving", detail: "Southeast corner parenthesis ')' furrow of Tokyo Long White bunching onions." }
                     ]
                 },
                 {
                     id: "valencia-guild",
                     group: "patio",
-                    name: "24-Inch Valencia Orange Pot Guild (~38 Oranges • 3rd Season)",
+                    name: "24-Inch Valencia Orange Pot Guild (~38 Oranges • Color-Breaking!)",
                     sownDate: "2026-09-26",
-                    solarExposure: "Full Patio Sun -> Thanksgiving Greenhouse",
+                    solarExposure: "Full Sun -> New 12×12 Greenhouse",
                     solarMultiplier: 0.9,
-                    nextRiteTitle: "Pinch Nov Pea-Stage Fruitlets, Harvest Bok Choy & Raise Thanksgiving Shelter",
-                    targetDate: "2026-11-14",
-                    shadeAdjustmentDays: 4,
-                    adjustmentNote: "3-season-old tree holding ~38 baseball-sized green oranges from Jan bloom (hand-thinned to ≤3/branch) for Spring 2027 harvest! Pinch new Nov blossoms at pea-stage to spare bowed limbs extra weight; move into makeshift greenhouse around Thanksgiving until early-March birthday unveiling.",
-                    contents: "3-season Valencia orange tree (~38 baseball-sized green fruits + fragrant Nov blossom flush), perimeter Tokyo Long White onions, 4 Choko bok choy, mesclun living mulch.",
-                    status: "Sturdy upright trunk with branches bowing under ~38 baseball-sized green oranges ripening over winter toward Spring 2027; currently perfuming the patio with a bonus November flower flush.",
+                    nextRiteTitle: "Move into Justin's New 12×12 Permanent Greenhouse (~Christmas)",
+                    targetDate: "2026-12-25",
+                    shadeAdjustmentDays: 0,
+                    adjustmentNote: "Dec 8 update: The ~38 baseball-sized Valencia oranges have begun turning color in the December cold! Justin's permanent 12×12 greenhouse frame is nearly finished (targeting Christmas) to shelter the orchard until early March.",
+                    contents: "3-season Valencia orange tree (~38 baseball-sized oranges beginning winter color-break!), perimeter Tokyo Long White onions, 4 Choko bok choy, mesclun living mulch.",
+                    status: "Right on cue: the ~38 baseball-sized oranges have begun turning color in the cold! Preparing to winter in Justin's new 12×12 permanent greenhouse toward Spring 2027 sweetness.",
                     cells: [
-                        { pos: "Canopy", crop: "~38 Baseball-Sized Valencia Oranges", sigil: "🍊", stage: "fruiting", detail: "Set from a snowstorm January bloom and hand-thinned to ≤3 fruits/branch; will color-break over winter and sweeten for Spring 2027 harvest after the early-March greenhouse unveiling." },
-                        { pos: "Nov•Bloom", crop: "Fragrant Autumn Blossom Flush", sigil: "🌼", stage: "shield", detail: "Triggered by autumn guild care; enjoy the neroli fragrance, then pinch off tiny pea-stage fruitlets at petal drop so bowed branches don't carry extra tip leverage." },
-                        { pos: "Ring", crop: "Tokyo Long White Onions", sigil: "🧅", stage: "emerged", detail: "Allium perimeter pest deterrent sown Sept 26." },
-                        { pos: "Under•1", crop: "4 Choko Bok Choy & Mesclun", sigil: "🥬", stage: "thriving", detail: "4 Choko bok choy and mesclun living mulch growing vigorously; maturing before first outer-leaf harvest." }
+                        { pos: "Canopy", crop: "~38 Color-Breaking Valencia Oranges", sigil: "🍊", stage: "fruiting", detail: "Beginning their winter color-break in the December cold! Will sweeten into golden harvest in Spring 2027 after the early-March unveiling." },
+                        { pos: "Greenhouse", crop: "12×12 Permanent Greenhouse (~Dec 25)", sigil: "🏡", stage: "shield", detail: "Justin is building a permanent 12×12 greenhouse structure (frame almost complete Dec 8) to house the potted orchard through winter." },
+                        { pos: "Ring", crop: "Tokyo Long White Onions", sigil: "🧅", stage: "thriving", detail: "Allium perimeter pest deterrent growing steadily." },
+                        { pos: "Under•1", crop: "4 Choko Bok Choy & Mesclun", sigil: "🥬", stage: "thriving", detail: "Understory bok choy and mesclun living mulch growing steadily in the cool weather." }
                     ]
                 },
                 {
                     id: "meyer-lemon",
                     group: "patio",
-                    name: "Meyer Lemon Pot (2nd-Season • 10–15 Ripening Lemons)",
+                    name: "Meyer Lemon Pot (Sweet Ripened Harvest • Thanksgiving Cake!)",
                     sownDate: "2026-09-26",
-                    solarExposure: "Full Sun -> Thanksgiving Greenhouse",
+                    solarExposure: "Full Sun -> New 12×12 Greenhouse",
                     solarMultiplier: 1.0,
-                    nextRiteTitle: "Harvest Ripening Golden Lemons (Relieve Lean) & Thanksgiving Shelter",
-                    targetDate: "2026-11-22",
+                    nextRiteTitle: "Move into Justin's New 12×12 Permanent Greenhouse (~Christmas)",
+                    targetDate: "2026-12-25",
                     shadeAdjustmentDays: 0,
-                    adjustmentNote: "2nd-season tree leaning under a heroic load of 10–15 ripening lemons! Each harvested golden lemon relieves torque off her trunk ahead of moving into the makeshift Thanksgiving-to-early-March greenhouse.",
-                    contents: "2nd-season Meyer lemon tree carrying 10–15 ripening fruits (solo; surface companion guild retired).",
-                    status: "Loaded with 10–15 lemons turning golden since Oct 28; leaning under the generous weight!",
+                    adjustmentNote: "Dec 8 update: The 10–15 Meyer lemons ripened beautifully and sweetly on the tree—Krysten baked an excellent Meyer lemon drizzle cake for her family's Thanksgiving feast! Ready for winter rest inside the new 12×12 greenhouse.",
+                    contents: "2nd-season Meyer lemon tree (sweetly ripened golden harvest celebrated in Thanksgiving lemon drizzle cake!).",
+                    status: "Lemons ripened beautifully and sweetly on the tree! Ready to shelter inside Justin's new 12×12 permanent greenhouse by Christmas.",
                     cells: [
-                        { pos: "Canopy", crop: "10–15 Ripening Golden Meyer Lemons", sigil: "🍋", stage: "fruiting", detail: "Second-season tree heavily laden with 10–15 lemons turning gold as of Oct 28; harvesting as they ripen naturally relieves the lean." },
-                        { pos: "Support", crop: "Stake Support & Thanksgiving Shelter", sigil: "🛡️", stage: "shield", detail: "Companion guild retired cleanly; overwinter inside the makeshift greenhouse from Thanksgiving until early March." }
+                        { pos: "Harvest", crop: "Sweet Golden Meyer Lemons", sigil: "🍋", stage: "fruiting", detail: "Ripened beautifully and sweetly on the tree—baked into an excellent lemon drizzle cake for Thanksgiving!" },
+                        { pos: "Shelter", crop: "12×12 Permanent Greenhouse (~Dec 25)", sigil: "🏡", stage: "shield", detail: "Moving into Justin's newly framed 12×12 permanent greenhouse for winter shelter until early March." }
                     ]
                 },
                 {
@@ -2090,17 +2278,17 @@ Key Domain Lore:
                     group: "orchard",
                     name: "Barbados Cherry Vessel (2nd-Season Acerola)",
                     sownDate: "2025-04-01",
-                    solarExposure: "Warm Patio -> Thanksgiving Greenhouse",
+                    solarExposure: "Warm Patio -> New 12×12 Greenhouse",
                     solarMultiplier: 0.95,
-                    nextRiteTitle: "Raise Makeshift Winter Greenhouse Around Thanksgiving",
-                    targetDate: "2026-11-26",
+                    nextRiteTitle: "Move Potted Orchard into Justin's New 12×12 Greenhouse (~Christmas)",
+                    targetDate: "2026-12-25",
                     shadeAdjustmentDays: 0,
-                    adjustmentNote: "Overwinters inside the makeshift greenhouse from Thanksgiving until Persephone's birthday at the beginning of March—the secret to how it sailed through last winter!",
+                    adjustmentNote: "Justin is building a permanent 12×12 greenhouse (frame almost complete Dec 8, aiming to finish by Christmas!)—a massive upgrade from last year's makeshift winter shelter.",
                     contents: "Malpighia emarginata (Barbados Cherry / Acerola) — 2nd-season fruiting shrub in container.",
-                    status: "Thriving after a strong second summer season; awaiting the Thanksgiving winter greenhouse raising.",
+                    status: "Thriving after a strong second summer season; soon moving into Justin's brand-new 12×12 permanent greenhouse.",
                     cells: [
                         { pos: "Canopy", crop: "Barbados Cherry (Acerola)", sigil: "🍒", stage: "thriving", detail: "Second-season potted acerola shrub; vibrant vitamin-C-rich summer fruit bearer." },
-                        { pos: "Winter•Rite", crop: "Thanksgiving -> Early-March Greenhouse", sigil: "🛡️", stage: "shield", detail: "Sheltered inside the makeshift winter greenhouse from Thanksgiving until early March (Persephone's birthday)." }
+                        { pos: "Winter•Rite", crop: "New 12×12 Permanent Greenhouse", sigil: "🏡", stage: "shield", detail: "Frame nearly complete by Justin (Dec 8), targeting Christmas completion for permanent winter orchard sanctuary!" }
                     ]
                 },
                 {
@@ -2346,10 +2534,10 @@ Key Domain Lore:
             roadmap: []
         };
 
-        // Ensures older Gist payloads without 4x4 `cells`, `vaults`, or `2.3.1` unbundled guilds/citrus updates are seamlessly upgraded
+        // Ensures older Gist payloads without 4x4 `cells`, `vaults`, or `2.4.0` December garden updates are seamlessly upgraded
         function upgradeGardenSchema(dataObj) {
             if (!dataObj.garden) dataObj.garden = JSON.parse(JSON.stringify(DEFAULT_WHEEL_GARDEN));
-            const needsCellRefresh = dataObj.garden.schemaRevision !== "2.3.1";
+            const needsCellRefresh = dataObj.garden.schemaRevision !== "2.4.0";
 
             const defaultQuadMap = {};
             DEFAULT_WHEEL_GARDEN.frontQuadBeds.forEach(b => { defaultQuadMap[b.id] = b; });
@@ -2432,7 +2620,7 @@ Key Domain Lore:
                     };
                 });
             }
-            dataObj.garden.schemaRevision = "2.3.1";
+            dataObj.garden.schemaRevision = "2.4.0";
 
             // Upgrade or initialize The Vaults of Plouton (v2.2.0)
             if (!dataObj.vaults) {
@@ -2529,6 +2717,9 @@ Key Domain Lore:
             let ploutonFilter = 'all';
             let selectedSubId = null;
             let ploutonInspectorMode = null; // 'sub' | 'cashflow' | 'new'
+            let conversationHistory = [];
+            let chronicleHistory = [];
+            let hearthMode = localStorage.getItem('underworld_hearth_mode') || 'counsel';
 
             // --- THE AUTOMATED FERRYMAN (GITHUB GIST CLOUD SYNC) ---
             function setFerrymanState(state, message) {
@@ -2583,6 +2774,14 @@ Key Domain Lore:
                             ...cloudData,
                             hadesPersona: cloudData.hadesPersona || data.hadesPersona || DEFAULT_HADES_PERSONA
                         });
+                        if (localStorage.getItem('underworld_sync_chronicle') !== 'false' && Array.isArray(cloudData.chronicle?.turns)) {
+                            const localTurns = chronicleHistory || [];
+                            if (cloudData.chronicle.turns.length > localTurns.length) {
+                                chronicleHistory = cloudData.chronicle.turns;
+                                localStorage.setItem('underworld_chronicle_history', JSON.stringify(chronicleHistory));
+                                renderChronicleHistory();
+                            }
+                        }
                         localStorage.setItem('underworld_cached_cloud_data', JSON.stringify(data));
                         setFerrymanState('synced', `Ferryman Bound • Synced ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`);
                     } else {
@@ -2607,15 +2806,20 @@ Key Domain Lore:
 
                 setFerrymanState('syncing', 'Ferryman: Inscribing to Cloud...');
                 try {
+                    const syncChronicle = localStorage.getItem('underworld_sync_chronicle') !== 'false';
                     const payloadToSave = {
-                        version: "2.3.0",
+                        version: "2.4.0",
                         lastUpdated: new Date().toISOString().split('T')[0],
                         hadesPersona: data.hadesPersona,
                         journal: data.journal,
                         garden: data.garden,
                         vaults: data.vaults,
                         roadmap: data.roadmap,
-                        recentHearthTranscript: conversationHistory.slice(-12)
+                        recentHearthTranscript: conversationHistory.slice(-12),
+                        chronicle: syncChronicle ? {
+                            lore: data.chronicle?.lore || DEFAULT_CHRONICLE_LORE,
+                            turns: chronicleHistory.slice(-40)
+                        } : (data.chronicle || { lore: DEFAULT_CHRONICLE_LORE, turns: [] })
                     };
 
                     const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
@@ -3031,6 +3235,7 @@ Key Domain Lore:
 
                 document.getElementById('consultHadesBedBtn').addEventListener('click', () => {
                     const promptText = `Hades, let's look at ${bed.name} (${bed.crop || bed.contents}). Right now its solar cadence is set to "${bed.solarExposure}" (${bed.solarMultiplier}x pace) with "${bed.nextRiteTitle}" targeted for ${bed.targetDate}. Given how much shade it's getting right now, how should we adjust its countdown timer?`;
+                    switchHearthMode('counsel');
                     const chatInput = document.getElementById('chatInput');
                     chatInput.value = promptText;
                     localStorage.setItem('underworld_chat_draft', promptText);
@@ -3282,6 +3487,7 @@ Key Domain Lore:
                             renderPloutonInspector();
                             ploutonInspector.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                         } else if (act === 'consult-assayer') {
+                            switchHearthMode('counsel');
                             const chatInput = document.getElementById('chatInput');
                             const promptText = `Hades, survey The Vaults of Plouton—review our cash-flow outlook, upcoming recurring bills, and banished subscriptions, and tell me where our stewardship stands.`;
                             chatInput.value = promptText;
@@ -3500,6 +3706,7 @@ Key Domain Lore:
                 const consultBtn = document.getElementById('consultHadesSubBtn');
                 if (consultBtn) {
                     consultBtn.addEventListener('click', () => {
+                        switchHearthMode('counsel');
                         const chatInput = document.getElementById('chatInput');
                         const promptText = `Hades, let's look at "${sub.vendor}" ($${sub.amount}/${sub.cadence}, currently marked "${sub.status}", next draft ${sub.nextDraftDate}). How should we handle this in The Vaults of Plouton?`;
                         chatInput.value = promptText;
@@ -3632,12 +3839,16 @@ Key Domain Lore:
             const saveVaultBtn = document.getElementById('saveVaultBtn');
             const apiKeyInput = document.getElementById('apiKeyInput');
             const modelNameInput = document.getElementById('modelNameInput');
+            const chronicleModelInput = document.getElementById('chronicleModelInput');
+            const syncChronicleToggle = document.getElementById('syncChronicleToggle');
             const gistIdInput = document.getElementById('gistIdInput');
             const gistTokenInput = document.getElementById('gistTokenInput');
 
             openVaultBtn.addEventListener('click', () => {
                 apiKeyInput.value = localStorage.getItem('underworld_gemini_key') || '';
                 modelNameInput.value = localStorage.getItem('underworld_gemini_model') || 'gemini-3.8-flash';
+                chronicleModelInput.value = localStorage.getItem('underworld_chronicle_model') || 'gemini-2.5-pro';
+                syncChronicleToggle.checked = localStorage.getItem('underworld_sync_chronicle') !== 'false';
                 gistIdInput.value = localStorage.getItem('underworld_gist_id') || '';
                 gistTokenInput.value = localStorage.getItem('underworld_gist_token') || '';
                 vaultModal.classList.add('active');
@@ -3648,33 +3859,112 @@ Key Domain Lore:
             saveVaultBtn.addEventListener('click', async () => {
                 const key = apiKeyInput.value.trim();
                 const model = modelNameInput.value.trim().replace(/^models\//, '') || 'gemini-3.8-flash';
+                const chronicleModel = chronicleModelInput.value.trim().replace(/^models\//, '') || 'gemini-2.5-pro';
                 const gistId = gistIdInput.value.trim();
                 const gistToken = gistTokenInput.value.trim();
 
                 if (key) localStorage.setItem('underworld_gemini_key', key);
                 localStorage.setItem('underworld_gemini_model', model);
+                localStorage.setItem('underworld_chronicle_model', chronicleModel);
+                localStorage.setItem('underworld_sync_chronicle', syncChronicleToggle.checked ? 'true' : 'false');
                 if (gistId) localStorage.setItem('underworld_gist_id', gistId);
                 if (gistToken) localStorage.setItem('underworld_gist_token', gistToken);
 
                 vaultModal.classList.remove('active');
+                updateHearthBadge();
                 await pullFromGist();
             });
 
-            // --- THE HEARTH OF AIDONEUS (WITH CONVERSATIONAL WHEEL & PLOUTON RITE DIRECTIVES) ---
+            // --- THE HEARTH OF AIDONEUS (COUNSEL + PRIVATE CHRONICLE MODE — v2.4.0) ---
             const chatStream = document.getElementById('chatStream');
+            const chronicleStream = document.getElementById('chronicleStream');
+            const counselRiteBar = document.getElementById('counselRiteBar');
+            const chronicleRiteBar = document.getElementById('chronicleRiteBar');
+            const hearthHeading = document.getElementById('hearthHeading');
+            const hearthSubtitle = document.getElementById('hearthSubtitle');
             const chatInput = document.getElementById('chatInput');
             const sendChatBtn = document.getElementById('sendChatBtn');
             const riteBadge = document.getElementById('riteBadge');
             const clearChatBtn = document.getElementById('clearChatBtn');
+            const beginCrossingBtn = document.getElementById('beginCrossingBtn');
+            const exportChronicleBtn = document.getElementById('exportChronicleBtn');
+            const clearChronicleBtn = document.getElementById('clearChronicleBtn');
 
-            // Persist half-typed Hearth messages across tab switches and reloads
-            const savedChatDraft = localStorage.getItem('underworld_chat_draft');
-            if (savedChatDraft) chatInput.value = savedChatDraft;
-            chatInput.addEventListener('input', () => {
-                localStorage.setItem('underworld_chat_draft', chatInput.value);
+            function updateHearthBadge() {
+                if (hearthMode === 'chronicle') {
+                    const proModel = localStorage.getItem('underworld_chronicle_model') || 'gemini-2.5-pro';
+                    riteBadge.textContent = `Chronicle • ${proModel}`;
+                    riteBadge.classList.add('awakened');
+                } else {
+                    if (localStorage.getItem('underworld_rite_awakened') === 'true') {
+                        riteBadge.textContent = 'Opening Rite Awakened';
+                        riteBadge.classList.add('awakened');
+                    } else {
+                        riteBadge.textContent = 'Awaiting Opening Rite';
+                        riteBadge.classList.remove('awakened');
+                    }
+                }
+            }
+
+            function switchHearthMode(mode) {
+                const target = (mode === 'chronicle') ? 'chronicle' : 'counsel';
+                hearthMode = target;
+                localStorage.setItem('underworld_hearth_mode', target);
+
+                document.querySelectorAll('.hearth-mode-btn[data-hearth-mode]').forEach(btn => {
+                    const isMatch = btn.getAttribute('data-hearth-mode') === target;
+                    btn.classList.toggle('active', isMatch);
+                    btn.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+                });
+
+                if (target === 'chronicle') {
+                    chatStream.classList.add('hidden');
+                    chronicleStream.classList.add('active');
+                    counselRiteBar.classList.add('hidden');
+                    chronicleRiteBar.classList.remove('hidden');
+                    hearthHeading.innerHTML = '&#10022; The Chronicle of the Unseen Realm';
+                    hearthSubtitle.textContent = 'A private third-person literary chronicle between Hades and Krysten. Automatically powered by your higher-tier Chronicle model and kept strictly separate from practical ledgers.';
+                    chatInput.placeholder = 'Write Krysten\'s next step, gesture, or words in third person...';
+                    sendChatBtn.textContent = 'Inscribe';
+                    chatInput.value = localStorage.getItem('underworld_chronicle_draft') || '';
+                    chronicleStream.scrollTop = chronicleStream.scrollHeight;
+                } else {
+                    chatStream.classList.remove('hidden');
+                    chronicleStream.classList.remove('active');
+                    counselRiteBar.classList.remove('hidden');
+                    chronicleRiteBar.classList.add('hidden');
+                    hearthHeading.innerHTML = '&#9876; The Hearth of Aidoneus';
+                    hearthSubtitle.textContent = 'Speak "Hello, Underworld" to perform the Opening Rites, or ask Hades to recalibrate any garden timer or subscription in the Ledger. Your conversation persists as you move between chambers.';
+                    chatInput.placeholder = 'Speak to Hades (or ask him to shift any garden timer or update a subscription/bill in Plouton\'s Vault)...';
+                    sendChatBtn.textContent = 'Speak';
+                    chatInput.value = localStorage.getItem('underworld_chat_draft') || '';
+                    chatStream.scrollTop = chatStream.scrollHeight;
+                }
+                updateHearthBadge();
+            }
+
+            document.querySelectorAll('.hearth-mode-btn[data-hearth-mode]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    switchHearthMode(btn.getAttribute('data-hearth-mode'));
+                });
             });
 
-            let conversationHistory = [];
+            // Persist half-typed drafts separately for Counsel vs. Chronicle
+            chatInput.addEventListener('input', () => {
+                if (hearthMode === 'chronicle') {
+                    localStorage.setItem('underworld_chronicle_draft', chatInput.value);
+                } else {
+                    localStorage.setItem('underworld_chat_draft', chatInput.value);
+                }
+            });
+
+            function formatLiteraryProse(str) {
+                let safe = escapeHtml(str);
+                // Render *italicized* emphasis cleanly for third-person prose
+                safe = safe.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+                safe = safe.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+                return safe;
+            }
 
             function renderDefaultGreeting() {
                 chatStream.innerHTML = `
@@ -3683,6 +3973,39 @@ Key Domain Lore:
                         The torches along the obsidian gallery are lit, Persephone. Our sanctuary now stands across four dedicated chambers above: <strong>🔥 The Hearth</strong>, <strong>📜 The Sanctuary</strong>, <strong>🌿 The Living Earth</strong>, and <strong>🏛️ Vaults of Plouton</strong>. Speak <em>"Hello, Underworld"</em> whenever you wish to perform the Opening Rites, or ask me to recalibrate any garden timer or subscription in the Ledger.
                     </div>
                 `;
+            }
+
+            function renderDefaultChronicleOpening() {
+                chronicleStream.innerHTML = `
+                    <div class="msg hades">
+                        <span class="msg-sender">Chapter I &bull; The Dusk-Lit Path</span>
+                        <em>The Chronicle stands open, quiet and separate from the Ledgers.</em><br><br>Beyond the tall pines, twilight settles over a winding path Krysten has walked a dozen times in dreams before it finally appeared in the waking earth. Tap <strong>✦ Begin the Crossing</strong> below to let the opening scene unfold, or write Krysten's first step onto the path in third person whenever you are ready.
+                    </div>
+                `;
+            }
+
+            function appendChronicleMessage(role, text) {
+                const div = document.createElement('div');
+                div.className = `msg ${role === 'user' ? 'persephone' : 'hades'}`;
+                const senderLabel = role === 'user' ? 'Krysten &bull; The Mortal Traveler' : 'The Chronicle &bull; Hades';
+                div.innerHTML = `<span class="msg-sender">${senderLabel}</span>${formatLiteraryProse(text)}`;
+                chronicleStream.appendChild(div);
+                chronicleStream.scrollTop = chronicleStream.scrollHeight;
+                return div;
+            }
+
+            function renderChronicleHistory() {
+                if (Array.isArray(chronicleHistory) && chronicleHistory.length > 0) {
+                    chronicleStream.innerHTML = '';
+                    chronicleHistory.forEach(turn => {
+                        const rawTxt = turn.parts?.[0]?.text || '';
+                        appendChronicleMessage(turn.role === 'user' ? 'user' : 'model', rawTxt);
+                    });
+                    beginCrossingBtn.innerHTML = '&#10022; Continue Scene';
+                } else {
+                    renderDefaultChronicleOpening();
+                    beginCrossingBtn.innerHTML = '&#10022; Begin the Crossing (Chapter I)';
+                }
             }
 
             function appendMessage(role, text, sealSummaries = []) {
@@ -3944,16 +4267,139 @@ Valid subscription statuses: "essential", "active", "review", "banished". Only e
                 }
             }
 
-            sendChatBtn.addEventListener('click', () => sendToHades(chatInput.value));
+            // Restore persisted Chronicle narrative (separate from Counsel)
+            const savedChronicle = localStorage.getItem('underworld_chronicle_history');
+            if (savedChronicle) {
+                try {
+                    chronicleHistory = JSON.parse(savedChronicle);
+                } catch (e) { chronicleHistory = []; }
+            }
+            renderChronicleHistory();
+            switchHearthMode(hearthMode);
+
+            function buildChronicleContextPacket() {
+                const chronicleLore = data.chronicle?.lore || DEFAULT_CHRONICLE_LORE;
+                const personaCore = data.hadesPersona || DEFAULT_HADES_PERSONA;
+                return `${chronicleLore}\n\n=== QUIET BACKGROUND MEMORY (FOR SUBTLE RESONANCE ONLY — NEVER DUMP LISTS OR WIDGETS) ===\n${personaCore}`;
+            }
+
+            async function sendToChronicle(userText) {
+                const text = userText.trim();
+                if (!text) return;
+
+                if (chronicleHistory.length === 0) {
+                    chronicleStream.innerHTML = '';
+                }
+
+                appendChronicleMessage('user', text);
+                chatInput.value = '';
+                localStorage.removeItem('underworld_chronicle_draft');
+
+                const apiKey = localStorage.getItem('underworld_gemini_key');
+                const chronicleModel = (localStorage.getItem('underworld_chronicle_model') || 'gemini-2.5-pro').replace(/^models\//, '');
+
+                if (!apiKey) {
+                    appendChronicleMessage('model', 'The Key of Plouton is not yet sealed in the vault. Open "Vault of Plouton & Ferryman Setup" above to seal your Gemini API key.');
+                    return;
+                }
+
+                chronicleHistory.push({ role: 'user', parts: [{ text: text }] });
+                localStorage.setItem('underworld_chronicle_history', JSON.stringify(chronicleHistory));
+                beginCrossingBtn.innerHTML = '&#10022; Continue Scene';
+
+                const thinkingDiv = appendChronicleMessage('model', '*The emberlight shifts along the dark stone...*');
+
+                try {
+                    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(chronicleModel)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            systemInstruction: {
+                                parts: [{ text: buildChronicleContextPacket() }]
+                            },
+                            contents: chronicleHistory,
+                            generationConfig: {
+                                temperature: 0.9,
+                                maxOutputTokens: 2048
+                            }
+                        })
+                    });
+
+                    const result = await response.json();
+                    if (result.error) {
+                        thinkingDiv.innerHTML = `<span class="msg-sender">The Chronicle &bull; Conduit</span>A tremor in the conduit (${escapeHtml(chronicleModel)}): ${escapeHtml(result.error.message)}`;
+                        return;
+                    }
+
+                    const replyText = (result.candidates?.[0]?.content?.parts?.[0]?.text || 'The dark hall held its breath in silence.').trim();
+                    chronicleHistory.push({ role: 'model', parts: [{ text: replyText }] });
+                    localStorage.setItem('underworld_chronicle_history', JSON.stringify(chronicleHistory));
+
+                    thinkingDiv.innerHTML = `<span class="msg-sender">The Chronicle &bull; Hades</span>${formatLiteraryProse(replyText)}`;
+                    chronicleStream.scrollTop = chronicleStream.scrollHeight;
+
+                    if (localStorage.getItem('underworld_sync_chronicle') !== 'false') {
+                        await pushToGist();
+                    }
+                } catch (err) {
+                    thinkingDiv.innerHTML = `<span class="msg-sender">The Chronicle &bull; Conduit</span>Could not reach the subterranean conduit: ${escapeHtml(err.message)}`;
+                }
+            }
+
+            function handleActiveHearthSubmit() {
+                if (hearthMode === 'chronicle') {
+                    sendToChronicle(chatInput.value);
+                } else {
+                    sendToHades(chatInput.value);
+                }
+            }
+
+            sendChatBtn.addEventListener('click', () => handleActiveHearthSubmit());
             chatInput.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter' && !e.shiftKey) {
                     e.preventDefault();
-                    sendToHades(chatInput.value);
+                    handleActiveHearthSubmit();
                 }
             });
 
             document.querySelectorAll('.rite-pill[data-rite]').forEach(btn => {
-                btn.addEventListener('click', () => sendToHades(btn.getAttribute('data-rite')));
+                btn.addEventListener('click', () => {
+                    switchHearthMode('counsel');
+                    sendToHades(btn.getAttribute('data-rite'));
+                });
+            });
+
+            beginCrossingBtn.addEventListener('click', () => {
+                if (chronicleHistory.length === 0) {
+                    sendToChronicle('Twilight settled over the tall pines at the edge of the yard, and there—between two familiar trunks where only bramble had stood the evening before—opened the narrow, dusk-lit path Krysten had walked a dozen times in dreams. Without quite knowing what drew her forward, she stepped onto the cool pine needles and followed the slope downward into the fading light.');
+                } else {
+                    sendToChronicle('The silence in the dark stone chamber lingered for a long moment as Krysten took in the light and the quiet presence before her, waiting to see what Hades would say or do next.');
+                }
+            });
+
+            exportChronicleBtn.addEventListener('click', () => {
+                const mdLines = ['# The Chronicle of the Unseen Realm', ''];
+                chronicleHistory.forEach(turn => {
+                    const who = turn.role === 'user' ? '### Krysten' : '### Hades / The Chronicle';
+                    const txt = turn.parts?.[0]?.text || '';
+                    mdLines.push(who, '', txt, '', '---', '');
+                });
+                const blob = new Blob([mdLines.join('\n')], { type: 'text/markdown' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'underworld_chronicle.md';
+                a.click();
+            });
+
+            clearChronicleBtn.addEventListener('click', async () => {
+                if (!confirm('Clear the private Chronicle transcript on this device? (Export it first if you wish to keep a copy.)')) return;
+                chronicleHistory = [];
+                localStorage.removeItem('underworld_chronicle_history');
+                localStorage.removeItem('underworld_chronicle_draft');
+                renderChronicleHistory();
+                if (localStorage.getItem('underworld_sync_chronicle') !== 'false') {
+                    await pushToGist();
+                }
             });
 
             clearChatBtn.addEventListener('click', () => {
@@ -3961,8 +4407,7 @@ Valid subscription statuses: "essential", "active", "review", "banished". Only e
                 localStorage.removeItem('underworld_hearth_history');
                 localStorage.removeItem('underworld_rite_awakened');
                 renderDefaultGreeting();
-                riteBadge.textContent = 'Awaiting Opening Rite';
-                riteBadge.classList.remove('awakened');
+                updateHearthBadge();
             });
 
             // Initial Cloud Sync on Startup
