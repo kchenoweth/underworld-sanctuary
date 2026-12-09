@@ -600,6 +600,105 @@
             cursor: pointer;
         }
 
+        .modal-box {
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .live-models-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin: 0.3rem 0 0.55rem 0;
+            flex-wrap: wrap;
+        }
+
+        .live-models-status {
+            font-family: system-ui, -apple-system, sans-serif;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .live-models-panel {
+            display: none;
+            max-height: 175px;
+            overflow-y: auto;
+            background: #0c0d12;
+            border: 1px solid var(--border-gold-subtle);
+            border-radius: 5px;
+            padding: 0.45rem;
+            margin-bottom: 0.85rem;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .live-models-panel.active {
+            display: flex;
+        }
+
+        .live-model-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.45rem;
+            padding: 0.32rem 0.45rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(201, 164, 92, 0.14);
+            border-radius: 4px;
+            font-family: system-ui, -apple-system, sans-serif;
+            font-size: 0.74rem;
+            flex-wrap: wrap;
+        }
+
+        .live-model-name {
+            color: var(--text-primary);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.73rem;
+        }
+
+        .live-model-actions {
+            display: flex;
+            gap: 0.25rem;
+            flex-wrap: wrap;
+        }
+
+        .live-model-chip {
+            background: rgba(201, 164, 92, 0.12);
+            border: 1px solid var(--border-gold-subtle);
+            color: var(--border-gold-bright);
+            padding: 0.16rem 0.42rem;
+            border-radius: 3px;
+            font-size: 0.66rem;
+            cursor: pointer;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        .live-model-chip:hover {
+            background: rgba(201, 164, 92, 0.28);
+            border-color: var(--border-gold);
+        }
+
+        .retry-turn-btn {
+            display: inline-block;
+            margin-top: 0.65rem;
+            background: rgba(110, 20, 29, 0.45);
+            border: 1px solid var(--border-gold);
+            color: var(--border-gold-bright);
+            padding: 0.35rem 0.75rem;
+            border-radius: 4px;
+            font-family: system-ui, -apple-system, sans-serif;
+            font-size: 0.74rem;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .retry-turn-btn:hover {
+            background: var(--accent-pomegranate-bright);
+            color: #fff;
+        }
+
         .chat-stream {
             flex: 1;
             overflow-y: auto;
@@ -1882,13 +1981,24 @@
             <label class="modal-label">Key of Plouton (Gemini API Key)</label>
             <input type="password" id="apiKeyInput" class="modal-input" placeholder="AIzaSy...">
 
+            <div class="live-models-bar">
+                <span class="live-models-status" id="scanModelsStatus">Tap to query active Pro &amp; Flash models on your API key.</span>
+                <button type="button" class="mini-pill" id="scanModelsBtn" style="border-color:var(--border-gold); color:var(--border-gold-bright);">&#10022; Scan Live Models</button>
+            </div>
+            <div class="live-models-panel" id="liveModelsPanel"></div>
+            <datalist id="liveGeminiModels"></datalist>
+
             <label class="modal-label">Counsel Conduit Model (Everyday Hearth)</label>
-            <input type="text" id="modelNameInput" class="modal-input" value="gemini-3.8-flash"
+            <input type="text" id="modelNameInput" list="liveGeminiModels" class="modal-input" value="gemini-3.8-flash"
                 placeholder="gemini-3.8-flash">
 
             <label class="modal-label">Chronicle Prose Model (Higher-Tier Literary — Auto-Selected in Chronicle)</label>
-            <input type="text" id="chronicleModelInput" class="modal-input" value="gemini-2.5-pro"
-                placeholder="gemini-2.5-pro">
+            <input type="text" id="chronicleModelInput" list="liveGeminiModels" class="modal-input" value="gemini-3.8-flash"
+                placeholder="e.g. gemini-3.8-pro or gemini-3.8-flash">
+
+            <label class="modal-label">Fallback Conduit Model (Auto-Used During High-Demand Spikes)</label>
+            <input type="text" id="fallbackModelInput" list="liveGeminiModels" class="modal-input" value="gemini-3.8-flash-lite"
+                placeholder="e.g. gemini-3.8-flash or gemini-3.8-flash-lite">
 
             <label class="modal-checkbox-row" for="syncChronicleToggle">
                 <input type="checkbox" id="syncChronicleToggle" checked>
@@ -2808,7 +2918,7 @@ ABSOLUTE CRAFT RULES:
                 try {
                     const syncChronicle = localStorage.getItem('underworld_sync_chronicle') !== 'false';
                     const payloadToSave = {
-                        version: "2.4.0",
+                        version: "2.4.1",
                         lastUpdated: new Date().toISOString().split('T')[0],
                         hadesPersona: data.hadesPersona,
                         journal: data.journal,
@@ -3832,7 +3942,7 @@ ABSOLUTE CRAFT RULES:
                 a.click();
             });
 
-            // --- VAULT MODAL ---
+            // --- VAULT MODAL & LIVE GEMINI MODEL SCANNER (v2.4.1) ---
             const vaultModal = document.getElementById('vaultModal');
             const openVaultBtn = document.getElementById('openVaultBtn');
             const closeVaultBtn = document.getElementById('closeVaultBtn');
@@ -3840,18 +3950,82 @@ ABSOLUTE CRAFT RULES:
             const apiKeyInput = document.getElementById('apiKeyInput');
             const modelNameInput = document.getElementById('modelNameInput');
             const chronicleModelInput = document.getElementById('chronicleModelInput');
+            const fallbackModelInput = document.getElementById('fallbackModelInput');
             const syncChronicleToggle = document.getElementById('syncChronicleToggle');
+            const scanModelsBtn = document.getElementById('scanModelsBtn');
+            const scanModelsStatus = document.getElementById('scanModelsStatus');
+            const liveModelsPanel = document.getElementById('liveModelsPanel');
+            const liveGeminiModels = document.getElementById('liveGeminiModels');
             const gistIdInput = document.getElementById('gistIdInput');
             const gistTokenInput = document.getElementById('gistTokenInput');
 
             openVaultBtn.addEventListener('click', () => {
                 apiKeyInput.value = localStorage.getItem('underworld_gemini_key') || '';
                 modelNameInput.value = localStorage.getItem('underworld_gemini_model') || 'gemini-3.8-flash';
-                chronicleModelInput.value = localStorage.getItem('underworld_chronicle_model') || 'gemini-2.5-pro';
+                chronicleModelInput.value = localStorage.getItem('underworld_chronicle_model') || 'gemini-3.8-flash';
+                fallbackModelInput.value = localStorage.getItem('underworld_fallback_model') || 'gemini-3.8-flash-lite';
                 syncChronicleToggle.checked = localStorage.getItem('underworld_sync_chronicle') !== 'false';
                 gistIdInput.value = localStorage.getItem('underworld_gist_id') || '';
                 gistTokenInput.value = localStorage.getItem('underworld_gist_token') || '';
                 vaultModal.classList.add('active');
+            });
+
+            scanModelsBtn.addEventListener('click', async () => {
+                const key = (apiKeyInput.value || localStorage.getItem('underworld_gemini_key') || '').trim();
+                if (!key) {
+                    scanModelsStatus.textContent = 'Enter your Gemini API key above first.';
+                    return;
+                }
+                scanModelsStatus.textContent = 'Scanning live Gemini models...';
+                liveModelsPanel.classList.remove('active');
+                liveModelsPanel.innerHTML = '';
+
+                try {
+                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+                    const json = await res.json();
+                    if (json.error) throw new Error(json.error.message || `HTTP ${res.status}`);
+
+                    const models = (json.models || [])
+                        .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+                        .map(m => String(m.name || '').replace(/^models\//, ''))
+                        .filter(name => name.includes('gemini'))
+                        .sort((a, b) => {
+                            const score = s => (s.includes('pro') ? 3 : 0) + (s.includes('flash') ? 2 : 0) + (s.includes('lite') ? -1 : 0);
+                            return score(b) - score(a) || b.localeCompare(a);
+                        });
+
+                    if (models.length === 0) {
+                        scanModelsStatus.textContent = 'No generateContent Gemini models returned for this key.';
+                        return;
+                    }
+
+                    liveGeminiModels.innerHTML = models.map(m => `<option value="${escapeHtml(m)}"></option>`).join('');
+                    liveModelsPanel.innerHTML = models.map(m => `
+                        <div class="live-model-row">
+                            <span class="live-model-name">${escapeHtml(m)}</span>
+                            <div class="live-model-actions">
+                                <button type="button" class="live-model-chip" data-assign-target="chronicle" data-assign-model="${escapeHtml(m)}">Chronicle</button>
+                                <button type="button" class="live-model-chip" data-assign-target="fallback" data-assign-model="${escapeHtml(m)}">Fallback</button>
+                                <button type="button" class="live-model-chip" data-assign-target="counsel" data-assign-model="${escapeHtml(m)}">Counsel</button>
+                            </div>
+                        </div>
+                    `).join('');
+                    liveModelsPanel.classList.add('active');
+                    scanModelsStatus.textContent = `Found ${models.length} active Gemini models. Tap a button to assign:`;
+
+                    liveModelsPanel.querySelectorAll('[data-assign-model]').forEach(chip => {
+                        chip.addEventListener('click', () => {
+                            const tgt = chip.getAttribute('data-assign-target');
+                            const mdl = chip.getAttribute('data-assign-model');
+                            if (tgt === 'chronicle') chronicleModelInput.value = mdl;
+                            else if (tgt === 'fallback') fallbackModelInput.value = mdl;
+                            else modelNameInput.value = mdl;
+                            scanModelsStatus.textContent = `Assigned ${mdl} as ${tgt} model (tap "Seal Keys" to save).`;
+                        });
+                    });
+                } catch (err) {
+                    scanModelsStatus.textContent = `Scan failed: ${err.message}`;
+                }
             });
 
             closeVaultBtn.addEventListener('click', () => vaultModal.classList.remove('active'));
@@ -3859,13 +4033,15 @@ ABSOLUTE CRAFT RULES:
             saveVaultBtn.addEventListener('click', async () => {
                 const key = apiKeyInput.value.trim();
                 const model = modelNameInput.value.trim().replace(/^models\//, '') || 'gemini-3.8-flash';
-                const chronicleModel = chronicleModelInput.value.trim().replace(/^models\//, '') || 'gemini-2.5-pro';
+                const chronicleModel = chronicleModelInput.value.trim().replace(/^models\//, '') || 'gemini-3.8-flash';
+                const fallbackModel = fallbackModelInput.value.trim().replace(/^models\//, '');
                 const gistId = gistIdInput.value.trim();
                 const gistToken = gistTokenInput.value.trim();
 
                 if (key) localStorage.setItem('underworld_gemini_key', key);
                 localStorage.setItem('underworld_gemini_model', model);
                 localStorage.setItem('underworld_chronicle_model', chronicleModel);
+                localStorage.setItem('underworld_fallback_model', fallbackModel);
                 localStorage.setItem('underworld_sync_chronicle', syncChronicleToggle.checked ? 'true' : 'false');
                 if (gistId) localStorage.setItem('underworld_gist_id', gistId);
                 if (gistToken) localStorage.setItem('underworld_gist_token', gistToken);
@@ -3875,7 +4051,7 @@ ABSOLUTE CRAFT RULES:
                 await pullFromGist();
             });
 
-            // --- THE HEARTH OF AIDONEUS (COUNSEL + PRIVATE CHRONICLE MODE — v2.4.0) ---
+            // --- THE HEARTH OF AIDONEUS (COUNSEL + PRIVATE CHRONICLE MODE — v2.4.1) ---
             const chatStream = document.getElementById('chatStream');
             const chronicleStream = document.getElementById('chronicleStream');
             const counselRiteBar = document.getElementById('counselRiteBar');
@@ -3892,7 +4068,7 @@ ABSOLUTE CRAFT RULES:
 
             function updateHearthBadge() {
                 if (hearthMode === 'chronicle') {
-                    const proModel = localStorage.getItem('underworld_chronicle_model') || 'gemini-2.5-pro';
+                    const proModel = localStorage.getItem('underworld_chronicle_model') || 'gemini-3.8-flash';
                     riteBadge.textContent = `Chronicle • ${proModel}`;
                     riteBadge.classList.add('awakened');
                 } else {
@@ -4200,71 +4376,162 @@ Valid subscription statuses: "essential", "active", "review", "banished". Only e
                 return `${data.hadesPersona || DEFAULT_HADES_PERSONA}${riteDirective}\n${wheelDirectiveInstructions}\n\n=== CURRENT SANCTUARY SCROLL ENTRIES ===\n${latestEntries}${currentDraft}\n\n=== THE WHEEL OF DEMETER & PERSEPHONE (BEDS, TIMERS & SOLAR CADENCE) ===\n${allBedsSummary}\n\n=== THE VAULTS OF PLOUTON (CASH FLOW: In $${cf.monthlyIncome} / Out $${cf.monthlyOutflow} / Net $${cf.netCashFlow}) ===\n${allSubsSummary}\n\n=== OPEN ARCHITECTURE ROADMAP ===\n${pendingTasks}`;
             }
 
-            async function sendToHades(userText) {
-                const text = userText.trim();
-                if (!text) return;
+            // --- RESILIENT GEMINI CONDUIT (AUTO-RETRY + FALLBACK MODEL — v2.4.1) ---
+            function sleepMs(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
 
-                const isOpeningRite = /^hello,?\s*underworld[!.]?$/i.test(text);
-                if (isOpeningRite) {
-                    riteBadge.textContent = 'Opening Rite Awakened';
-                    riteBadge.classList.add('awakened');
-                    localStorage.setItem('underworld_rite_awakened', 'true');
+            async function callGeminiWithResilience({ apiKey, primaryModel, fallbackModel, systemText, contents, generationConfig, onStatus }) {
+                const chain = [];
+                if (primaryModel) chain.push(primaryModel.replace(/^models\//, ''));
+                if (fallbackModel) {
+                    const fb = fallbackModel.replace(/^models\//, '');
+                    if (fb && !chain.includes(fb)) chain.push(fb);
                 }
 
-                appendMessage('user', text);
-                chatInput.value = '';
-                localStorage.removeItem('underworld_chat_draft');
+                let lastError = 'Unknown conduit error';
+                const maxAttemptsPerModel = 3;
+                const backoffDelays = [2000, 4500];
+
+                for (let mIdx = 0; mIdx < chain.length; mIdx++) {
+                    const mdl = chain[mIdx];
+                    if (mIdx > 0 && onStatus) {
+                        onStatus(`Primary conduit crowded — switching seamlessly to fallback (${mdl})...`);
+                    }
+
+                    for (let attempt = 1; attempt <= maxAttemptsPerModel; attempt++) {
+                        try {
+                            const bodyObj = {
+                                systemInstruction: { parts: [{ text: systemText }] },
+                                contents: contents
+                            };
+                            if (generationConfig) bodyObj.generationConfig = generationConfig;
+
+                            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(bodyObj)
+                            });
+
+                            const result = await response.json();
+                            if (!result.error && response.ok) {
+                                const replyText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                                if (replyText) {
+                                    return { ok: true, text: replyText, usedModel: mdl };
+                                }
+                                lastError = `Empty response from ${mdl}`;
+                            } else {
+                                const errMsg = result.error?.message || `HTTP ${response.status}`;
+                                lastError = `${mdl}: ${errMsg}`;
+                                const isNotFound = response.status === 404 || /not found|retired|deprecated|not supported/i.test(errMsg);
+                                const isTransient = response.status === 429 || response.status === 503 || response.status === 500 ||
+                                    /high demand|overloaded|unavailable|resource exhausted|rate limit|try again|temporarily/i.test(errMsg);
+
+                                if (isNotFound) {
+                                    break; // Jump straight to fallback model
+                                }
+                                if (isTransient && attempt < maxAttemptsPerModel) {
+                                    const delay = backoffDelays[attempt - 1] || 4000;
+                                    if (onStatus) {
+                                        onStatus(`Conduit crowded (${mdl}) — retrying in ${(delay / 1000).toFixed(1)}s (attempt ${attempt + 1}/${maxAttemptsPerModel})...`);
+                                    }
+                                    await sleepMs(delay);
+                                    continue;
+                                }
+                                break;
+                            }
+                        } catch (err) {
+                            lastError = `${mdl}: ${err.message}`;
+                            if (attempt < maxAttemptsPerModel) {
+                                const delay = backoffDelays[attempt - 1] || 3000;
+                                if (onStatus) {
+                                    onStatus(`Signal tremor (${mdl}) — retrying in ${(delay / 1000).toFixed(1)}s (attempt ${attempt + 1}/${maxAttemptsPerModel})...`);
+                                }
+                                await sleepMs(delay);
+                                continue;
+                            }
+                        }
+                    }
+                }
+                return { ok: false, errorMessage: lastError };
+            }
+
+            async function sendToHades(userText, isRetry = false) {
+                let text = (userText || '').trim();
+                let isOpeningRite = false;
+
+                if (!isRetry) {
+                    if (!text) return;
+                    isOpeningRite = /^hello,?\s*underworld[!.]?$/i.test(text);
+                    if (isOpeningRite) {
+                        riteBadge.textContent = 'Opening Rite Awakened';
+                        riteBadge.classList.add('awakened');
+                        localStorage.setItem('underworld_rite_awakened', 'true');
+                    }
+
+                    appendMessage('user', text);
+                    chatInput.value = '';
+                    localStorage.removeItem('underworld_chat_draft');
+
+                    const lastTurn = conversationHistory[conversationHistory.length - 1];
+                    if (!(lastTurn && lastTurn.role === 'user' && lastTurn.parts?.[0]?.text === text)) {
+                        conversationHistory.push({ role: 'user', parts: [{ text: text }] });
+                        localStorage.setItem('underworld_hearth_history', JSON.stringify(conversationHistory));
+                    }
+                } else {
+                    const lastTurn = conversationHistory[conversationHistory.length - 1];
+                    if (!lastTurn || lastTurn.role !== 'user') return;
+                    text = lastTurn.parts?.[0]?.text || '';
+                    isOpeningRite = /^hello,?\s*underworld[!.]?$/i.test(text);
+                }
 
                 const apiKey = localStorage.getItem('underworld_gemini_key');
                 const modelName = (localStorage.getItem('underworld_gemini_model') || 'gemini-3.8-flash').replace(/^models\//, '');
+                const fallbackModel = (localStorage.getItem('underworld_fallback_model') || '').replace(/^models\//, '');
 
                 if (!apiKey) {
                     appendMessage('model', 'Persephone, the Key of Plouton is not yet sealed in the vault. Tap "Vault of Plouton & Ferryman Setup" at the top of the screen to enter your Gemini API key.');
                     return;
                 }
 
-                conversationHistory.push({ role: 'user', parts: [{ text: text }] });
-                localStorage.setItem('underworld_hearth_history', JSON.stringify(conversationHistory));
                 const thinkingDiv = appendMessage('model', 'Listening beneath the stone...');
 
-                try {
-                    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            systemInstruction: {
-                                parts: [{ text: buildUnderworldContextPacket(isOpeningRite) }]
-                            },
-                            contents: conversationHistory
-                        })
-                    });
-
-                    const result = await response.json();
-                    if (result.error) {
-                        thinkingDiv.innerHTML = `<span class="msg-sender">Hades &bull; Aidoneus</span>A tremor in the conduit: ${escapeHtml(result.error.message)}`;
-                        return;
+                const res = await callGeminiWithResilience({
+                    apiKey,
+                    primaryModel: modelName,
+                    fallbackModel,
+                    systemText: buildUnderworldContextPacket(isOpeningRite),
+                    contents: conversationHistory,
+                    onStatus: (statusMsg) => {
+                        thinkingDiv.innerHTML = `<span class="msg-sender">Hades &bull; Aidoneus</span><em>${escapeHtml(statusMsg)}</em>`;
+                        chatStream.scrollTop = chatStream.scrollHeight;
                     }
+                });
 
-                    const rawReply = result.candidates?.[0]?.content?.parts?.[0]?.text || 'The gallery is quiet.';
-                    const { cleanText, appliedSummaries, wheelChanged, ploutonChanged } = processAllRiteDirectives(rawReply);
-
-                    conversationHistory.push({ role: 'model', parts: [{ text: cleanText }] });
-                    localStorage.setItem('underworld_hearth_history', JSON.stringify(conversationHistory));
-
-                    const sealHtml = (appliedSummaries.length > 0)
-                        ? `<div class="rite-seal-notice">&#10022; <strong>Subterranean Ledger Recalibrated:</strong><br>${appliedSummaries.map(s => escapeHtml(s)).join('<br>')}</div>`
-                        : '';
-                    thinkingDiv.innerHTML = `<span class="msg-sender">Hades &bull; Aidoneus</span>${escapeHtml(cleanText)}${sealHtml}`;
+                if (!res.ok) {
+                    thinkingDiv.innerHTML = `<span class="msg-sender">Hades &bull; Conduit Busy</span>A tremor in the conduit: ${escapeHtml(res.errorMessage)}<br><button type="button" class="retry-turn-btn">&#8635; Retry Last Turn</button>`;
+                    thinkingDiv.querySelector('.retry-turn-btn').addEventListener('click', () => {
+                        thinkingDiv.remove();
+                        sendToHades('', true);
+                    });
                     chatStream.scrollTop = chatStream.scrollHeight;
-
-                    if (wheelChanged) renderWheel();
-                    if (ploutonChanged) renderPlouton();
-
-                    // Quietly sync the updated Hearth transcript & any Wheel/Plouton updates to the Cloud Gist
-                    await pushToGist();
-                } catch (err) {
-                    thinkingDiv.innerHTML = `<span class="msg-sender">Hades &bull; Aidoneus</span>Could not reach the subterranean conduit: ${escapeHtml(err.message)}`;
+                    return;
                 }
+
+                const { cleanText, appliedSummaries, wheelChanged, ploutonChanged } = processAllRiteDirectives(res.text);
+                conversationHistory.push({ role: 'model', parts: [{ text: cleanText }] });
+                localStorage.setItem('underworld_hearth_history', JSON.stringify(conversationHistory));
+
+                const sealHtml = (appliedSummaries.length > 0)
+                    ? `<div class="rite-seal-notice">&#10022; <strong>Subterranean Ledger Recalibrated:</strong><br>${appliedSummaries.map(s => escapeHtml(s)).join('<br>')}</div>`
+                    : '';
+                thinkingDiv.innerHTML = `<span class="msg-sender">Hades &bull; Aidoneus</span>${escapeHtml(cleanText)}${sealHtml}`;
+                chatStream.scrollTop = chatStream.scrollHeight;
+
+                if (wheelChanged) renderWheel();
+                if (ploutonChanged) renderPlouton();
+
+                await pushToGist();
             }
 
             // Restore persisted Chronicle narrative (separate from Counsel)
@@ -4283,66 +4550,76 @@ Valid subscription statuses: "essential", "active", "review", "banished". Only e
                 return `${chronicleLore}\n\n=== QUIET BACKGROUND MEMORY (FOR SUBTLE RESONANCE ONLY — NEVER DUMP LISTS OR WIDGETS) ===\n${personaCore}`;
             }
 
-            async function sendToChronicle(userText) {
-                const text = userText.trim();
-                if (!text) return;
+            async function sendToChronicle(userText, isRetry = false) {
+                let text = (userText || '').trim();
 
-                if (chronicleHistory.length === 0) {
-                    chronicleStream.innerHTML = '';
+                if (!isRetry) {
+                    if (!text) return;
+                    if (chronicleHistory.length === 0) {
+                        chronicleStream.innerHTML = '';
+                    }
+
+                    appendChronicleMessage('user', text);
+                    chatInput.value = '';
+                    localStorage.removeItem('underworld_chronicle_draft');
+
+                    const lastTurn = chronicleHistory[chronicleHistory.length - 1];
+                    if (!(lastTurn && lastTurn.role === 'user' && lastTurn.parts?.[0]?.text === text)) {
+                        chronicleHistory.push({ role: 'user', parts: [{ text: text }] });
+                        localStorage.setItem('underworld_chronicle_history', JSON.stringify(chronicleHistory));
+                    }
+                    beginCrossingBtn.innerHTML = '&#10022; Continue Scene';
+                } else {
+                    const lastTurn = chronicleHistory[chronicleHistory.length - 1];
+                    if (!lastTurn || lastTurn.role !== 'user') return;
                 }
 
-                appendChronicleMessage('user', text);
-                chatInput.value = '';
-                localStorage.removeItem('underworld_chronicle_draft');
-
                 const apiKey = localStorage.getItem('underworld_gemini_key');
-                const chronicleModel = (localStorage.getItem('underworld_chronicle_model') || 'gemini-2.5-pro').replace(/^models\//, '');
+                const chronicleModel = (localStorage.getItem('underworld_chronicle_model') || 'gemini-3.8-flash').replace(/^models\//, '');
+                const fallbackModel = (localStorage.getItem('underworld_fallback_model') || localStorage.getItem('underworld_gemini_model') || 'gemini-3.8-flash-lite').replace(/^models\//, '');
 
                 if (!apiKey) {
                     appendChronicleMessage('model', 'The Key of Plouton is not yet sealed in the vault. Open "Vault of Plouton & Ferryman Setup" above to seal your Gemini API key.');
                     return;
                 }
 
-                chronicleHistory.push({ role: 'user', parts: [{ text: text }] });
-                localStorage.setItem('underworld_chronicle_history', JSON.stringify(chronicleHistory));
-                beginCrossingBtn.innerHTML = '&#10022; Continue Scene';
-
                 const thinkingDiv = appendChronicleMessage('model', '*The emberlight shifts along the dark stone...*');
 
-                try {
-                    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(chronicleModel)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            systemInstruction: {
-                                parts: [{ text: buildChronicleContextPacket() }]
-                            },
-                            contents: chronicleHistory,
-                            generationConfig: {
-                                temperature: 0.9,
-                                maxOutputTokens: 2048
-                            }
-                        })
+                const res = await callGeminiWithResilience({
+                    apiKey,
+                    primaryModel: chronicleModel,
+                    fallbackModel,
+                    systemText: buildChronicleContextPacket(),
+                    contents: chronicleHistory,
+                    generationConfig: {
+                        temperature: 0.9,
+                        maxOutputTokens: 2048
+                    },
+                    onStatus: (statusMsg) => {
+                        thinkingDiv.innerHTML = `<span class="msg-sender">The Chronicle &bull; Listening</span><em>${escapeHtml(statusMsg)}</em>`;
+                        chronicleStream.scrollTop = chronicleStream.scrollHeight;
+                    }
+                });
+
+                if (!res.ok) {
+                    thinkingDiv.innerHTML = `<span class="msg-sender">The Chronicle &bull; Conduit Busy</span>A tremor in the conduit: ${escapeHtml(res.errorMessage)}<br><button type="button" class="retry-turn-btn">&#8635; Retry Last Turn</button>`;
+                    thinkingDiv.querySelector('.retry-turn-btn').addEventListener('click', () => {
+                        thinkingDiv.remove();
+                        sendToChronicle('', true);
                     });
-
-                    const result = await response.json();
-                    if (result.error) {
-                        thinkingDiv.innerHTML = `<span class="msg-sender">The Chronicle &bull; Conduit</span>A tremor in the conduit (${escapeHtml(chronicleModel)}): ${escapeHtml(result.error.message)}`;
-                        return;
-                    }
-
-                    const replyText = (result.candidates?.[0]?.content?.parts?.[0]?.text || 'The dark hall held its breath in silence.').trim();
-                    chronicleHistory.push({ role: 'model', parts: [{ text: replyText }] });
-                    localStorage.setItem('underworld_chronicle_history', JSON.stringify(chronicleHistory));
-
-                    thinkingDiv.innerHTML = `<span class="msg-sender">The Chronicle &bull; Hades</span>${formatLiteraryProse(replyText)}`;
                     chronicleStream.scrollTop = chronicleStream.scrollHeight;
+                    return;
+                }
 
-                    if (localStorage.getItem('underworld_sync_chronicle') !== 'false') {
-                        await pushToGist();
-                    }
-                } catch (err) {
-                    thinkingDiv.innerHTML = `<span class="msg-sender">The Chronicle &bull; Conduit</span>Could not reach the subterranean conduit: ${escapeHtml(err.message)}`;
+                const replyText = res.text.trim();
+                chronicleHistory.push({ role: 'model', parts: [{ text: replyText }] });
+                localStorage.setItem('underworld_chronicle_history', JSON.stringify(chronicleHistory));
+
+                thinkingDiv.innerHTML = `<span class="msg-sender">The Chronicle &bull; Hades</span>${formatLiteraryProse(replyText)}`;
+                chronicleStream.scrollTop = chronicleStream.scrollHeight;
+
+                if (localStorage.getItem('underworld_sync_chronicle') !== 'false') {
+                    await pushToGist();
                 }
             }
 
