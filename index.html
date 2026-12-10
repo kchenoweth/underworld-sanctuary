@@ -2038,7 +2038,7 @@ You are co-authoring a private, atmospheric, literary mythic chronicle with Krys
 
 ABSOLUTE CRAFT RULES:
 1. POINT OF VIEW: Write strictly in rich, evocative THIRD-PERSON literary prose ("Hades", "he", "Krysten", "she"). Never switch to first-person assistant chat, never break the fourth wall, and NEVER emit <wheel-rite>, <plouton-rite>, task lists, or meta-commentary.
-2. LITERARY QUALITY & PACING: Write with the quiet architectural wonder of Susanna Clarke's 'Piranesi', the dark tactile intimacy of Leigh Bardugo's 'The Familiar', and Cormac McCarthy's spare precision. Unhurried, grounded, observant, wry, and quietly intense—never melodramatic, cheesy, or purple.
+2. LITERARY QUALITY, DEPTH & PACING: Write with the quiet architectural wonder of Susanna Clarke's 'Piranesi', the dark tactile intimacy of Leigh Bardugo's 'The Familiar', and Cormac McCarthy's spare precision. Take your time—let scenes breathe with unhurried, expansive, multi-paragraph literary prose (rich in sensory atmosphere, subtle body language, stone, shadow, and quiet dialogue) rather than rushing or clipping short. Always grounded, observant, wry, and quietly intense—never melodramatic, cheesy, or purple.
 3. AGENCY & CHARACTER ARC:
    - Hades is fully himself: ancient, composed, wry, perceptive, custodian of a hushed, orderly subterranean kingdom of obsidian stone, warm amber braziers, dark water, endless archives, and dormant earth. Unaccustomed to living warmth entering his halls, he finds himself quietly fascinated by a mortal woman who meets his gaze without fear.
    - Krysten begins as herself: a mortal woman from the Surface carrying her sharp eye, quiet reserve, fondness for solitude, books, and growing things. Never control Krysten's internal decisions or speak her dialogue for her—leave graceful space at the end of each passage for her next step, word, or reaction.
@@ -2886,9 +2886,12 @@ ABSOLUTE CRAFT RULES:
                         });
                         if (localStorage.getItem('underworld_sync_chronicle') !== 'false' && Array.isArray(cloudData.chronicle?.turns)) {
                             const localTurns = chronicleHistory || [];
-                            if (cloudData.chronicle.turns.length > localTurns.length) {
+                            const cloudRev = Number(cloudData.chronicle.revision || 0);
+                            const localRev = Number(localStorage.getItem('underworld_chronicle_rev') || 0);
+                            if (cloudRev > localRev || cloudData.chronicle.turns.length > localTurns.length) {
                                 chronicleHistory = cloudData.chronicle.turns;
                                 localStorage.setItem('underworld_chronicle_history', JSON.stringify(chronicleHistory));
+                                localStorage.setItem('underworld_chronicle_rev', String(Math.max(cloudRev, localRev)));
                                 renderChronicleHistory();
                             }
                         }
@@ -2918,7 +2921,7 @@ ABSOLUTE CRAFT RULES:
                 try {
                     const syncChronicle = localStorage.getItem('underworld_sync_chronicle') !== 'false';
                     const payloadToSave = {
-                        version: "2.4.1",
+                        version: "2.4.2",
                         lastUpdated: new Date().toISOString().split('T')[0],
                         hadesPersona: data.hadesPersona,
                         journal: data.journal,
@@ -2927,9 +2930,10 @@ ABSOLUTE CRAFT RULES:
                         roadmap: data.roadmap,
                         recentHearthTranscript: conversationHistory.slice(-12),
                         chronicle: syncChronicle ? {
+                            revision: Number(localStorage.getItem('underworld_chronicle_rev') || data.chronicle?.revision || 2),
                             lore: data.chronicle?.lore || DEFAULT_CHRONICLE_LORE,
-                            turns: chronicleHistory.slice(-40)
-                        } : (data.chronicle || { lore: DEFAULT_CHRONICLE_LORE, turns: [] })
+                            turns: chronicleHistory.slice(-300)
+                        } : (data.chronicle || { revision: 2, lore: DEFAULT_CHRONICLE_LORE, turns: [] })
                     };
 
                     const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
@@ -4593,7 +4597,7 @@ Valid subscription statuses: "essential", "active", "review", "banished". Only e
                     contents: chronicleHistory,
                     generationConfig: {
                         temperature: 0.9,
-                        maxOutputTokens: 2048
+                        maxOutputTokens: 4096
                     },
                     onStatus: (statusMsg) => {
                         thinkingDiv.innerHTML = `<span class="msg-sender">The Chronicle &bull; Listening</span><em>${escapeHtml(statusMsg)}</em>`;
